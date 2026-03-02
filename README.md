@@ -4,7 +4,9 @@
 
 一个 Claude Code Skill，帮你把模糊想法转化成可执行的开源项目推荐。
 
-## 功能
+[English](README_en.md) | 中文
+
+## 功能特点
 
 - **模糊输入也能懂** - 说"我想做个记账的"就够了
 - **多角度搜索** - 不只搜字面意思，还搜意图、替代品、相关概念
@@ -12,7 +14,7 @@
 - **排除废项目** - 自动过滤已废弃、框架、教程类仓库
 - **极简输出** - 结论在最前面，链接可点击
 
-## 安装
+## 安装方法
 
 将此目录放入你的 Claude Code skills 目录：
 
@@ -25,7 +27,7 @@ git clone https://github.com/zhuxian518/idea-to-repo.git
 # 下载并解压到 ~/.claude/skills/idea-to-repo/
 ```
 
-## 使用
+## 使用方法
 
 在 Claude Code 中说：
 
@@ -77,6 +79,8 @@ Skill 会自动：
 ```
 idea-to-repo/
 ├── SKILL.md                      # 核心执行指令 (146行)
+├── README.md                     # 中文说明
+├── README_en.md                  # English README
 └── references/
     ├── search-mapping.md         # 中英搜索词映射表
     └── evaluation-criteria.md    # 项目评估标准
