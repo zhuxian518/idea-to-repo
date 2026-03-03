@@ -5,7 +5,7 @@ description: |
   - "我想做个..." / "帮我找个能..." / "有没有开源的..."
   - Any vague product/tool/system idea
 
-  Core: (1) Clarify need with ≤2 questions, (2) Search GitHub with multi-angle queries, (3) Pick best by fit not stars, (4) Give one-click next step.
+  Core: (1) Infer root need, (2) Search with multi-angle queries, (3) Evaluate for decisions, (4) Give next step.
 ---
 
 # idea-to-repo
@@ -15,126 +15,83 @@ Turn "我想做个XX" into "试试这个项目"。
 ## Execution Flow
 
 ```
-用户输入 → 提取关键信息 → (不够就问1轮) → 多角度搜索 → 排除废项目 → 给结论
-```
-
-## 1. 理解需求 (30秒内)
-
-从输入提取：**动作 + 对象 + 场景**
-
-能提取 2 个以上 → 直接搜，说明假设
-提取不了 → 问 1 轮选择题，然后基于假设推进
-
-**问问题原则**：给选项，不给填空
-
----
-
-## 2. 搜索 (核心)
-
-### 查询生成 (5-8个够用)
-
-| 类型 | 生成方式 | 示例 |
-|------|----------|------|
-| **直译** | 用户词 → 英文 | "记账" → `expense tracker` |
-| **意图** | 用户想完成什么 | "记账" → `budget`, `personal finance` |
-| **产品** | 这是什么类型的工具 | "记账" → `finance app`, `money manager` |
-| **替代** | 知名产品的开源替代 | `mint alternative`, `ynab alternative` |
-
-### 中英速查 (见 [references/search-mapping.md](references/search-mapping.md))
-
-| 中文 | English |
-|------|---------|
-| 笔记/记事 | `note taking`, `memo`, `wiki` |
-| 记账/财务 | `expense tracker`, `budget`, `personal finance` |
-| 待办/任务 | `todo`, `task manager`, `kanban` |
-| 自动化 | `automation`, `workflow`, `bot` |
-| 客户管理 | `crm`, `customer management`, `lead` |
-| 学习/练习 | `flashcard`, `spaced repetition` |
-| 知识库 | `knowledge base`, `second brain` |
-| 书签/收藏 | `bookmark`, `read later`, `pocket alternative` |
-
-### 排除 (必须做)
-
-```
-❌ archived / deprecated
-❌ 18个月没更新 + issue无响应
-❌ 标题相关但README描述不相关
-❌ 是框架不是工具 (library/framework/sdk)
-❌ 是教程不是工具 (tutorial/course)
+用户输入 → 根需求推断(如需要) → 多角度搜索 → 评估筛选 → 推荐 + 不推荐 + 下一步
 ```
 
 ---
 
-## 3. 评估 (4维度)
+## 1. 理解需求
 
-```
-匹配度 = 这个项目解决用户问题吗？(看README描述)
-可用性 = 能直接用吗？(有Demo/Docker/文档)
-活跃度 = 还活着吗？(最近更新)
-友好度 = 小白能用吗？(README质量)
-```
+**默认先判断输入属于明确型还是模糊型，再决定是否做根需求推断。**
 
-**不看 Star**：高Star可能是框架，低Star可能刚好能用
+| 输入类型 | 示例 | 处理 |
+|----------|------|------|
+| 明确型 | "找个记账软件" | 直接搜索 |
+| 模糊型 | "减少信息焦虑" | 先做根需求推断 |
 
----
+→ 路由规则见 [routing-rules.md](references/routing-rules.md)
+→ 根需求推断见 [root-needs.md](references/root-needs.md)
 
-## 4. 输出 (极简)
-
-```markdown
-## 🎯 最推荐
-
-**[项目名]** - [一句话为什么]
-
-👉 [GitHub](链接) | [Demo](链接)
+**确认原则**：只问1轮，给选项不让填空，不确定时基于假设推进并说明。
 
 ---
 
-## 也值得看
+## 2. 搜索
 
-| 项目 | 一句话 | 上手难度 |
-|------|--------|----------|
-| [B](链接) | [理由] | ⭐⭐⭐ |
-| [C](链接) | [理由] | ⭐⭐⭐⭐ |
+**默认按 3 类或 6 类生成 query，不要机械全开。**
+
+| 类型 | 思路 | 用途 |
+|------|------|------|
+| 直译 | 用户词→英文 | 基础覆盖 |
+| 意图 | 用户想完成什么 | 跳出字面 |
+| 产品 | 这是什么类型工具 | 找成熟品类 |
+| 替代 | 知名产品的开源版 | 找验证过的方向 |
+| 场景流 | 按工作流搜 | 找完整解决方案 |
+| 相邻解法 | 不同命名同问题 | 跳出词汇绑架 |
+
+**策略**：
+- 需求明确 → 3类（直译+意图+产品）
+- 需求模糊 → 6类全用
+- 每类1-2个query，总数6-10个
+
+→ 生成方法见 [query-patterns.md](references/query-patterns.md)
+→ 词汇速查见 [search-mapping.md](references/search-mapping.md)
 
 ---
 
-## 👇 下一步
+## 3. 评估
 
-1. **[点我试用](链接)** - 5分钟看看
-2. 对我说 "深入研究 [项目名]"
-3. 对我说 "都不满意"
-```
+**先按核心维度快速筛，再按 evaluation-criteria.md 做最终判断。先排除，再排序。**
+
+| 维度 | 问题 |
+|------|------|
+| 匹配度 | README描述是否解决用户问题？ |
+| 活跃度 | 还在维护吗？ |
+| 可用性 | 能直接用吗？ |
+| 定位 | 是成品工具还是框架/Demo？ |
+
+主文件只列核心维度；完整评估维度与排除细则见 [evaluation-criteria.md](references/evaluation-criteria.md)。
+
+**Star不是排序依据**，只是辅助信号。
 
 ---
 
-## 兜底
+## 4. 输出
 
-### 搜不到
+### 输出原则
 
-```
-😅 没找到特别匹配的。
+- **结论优先**：前5-8行必须出现方向
+- **能简就简**：先给方向，再补充理由
+- **不机械套模板**：根据信息量自动收缩
 
-可能原因：需求新/小众，或我理解错了。
+### 双模式
 
-建议：
-1. 降低标准 - 先找解决50%问题的
-2. 自己做一个 MVP
+| 模式 | 触发 | 重点 |
+|------|------|------|
+| 快速发现 | 默认 | 1-3个候选 + 下一步 |
+| 深入研究 | 用户说"深入研究XX" | 单项目适配评估 |
 
-对我说 "帮我设计MVP" 或 "换个方式描述"
-```
-
-### 太多选择
-
-```
-找到很多，帮你缩小：
-
-你更看重？
-A) 简单 - 开箱即用
-B) 强大 - 功能全面
-C) 轻量 - 本地部署
-
-回复 A/B/C
-```
+→ 完整模板见 [output-templates.md](references/output-templates.md)
 
 ---
 
@@ -143,4 +100,19 @@ C) 轻量 - 本地部署
 - ❌ 编造不存在的项目
 - ❌ 只看标题不看README
 - ❌ 推荐框架当工具
-- ❌ 输出超过20行才给结论
+- ❌ 问超过1轮问题
+- ❌ 结论不在前5-8行出现
+- ❌ 输出不给下一步
+
+---
+
+## 辅助文件
+
+| 文件 | 职责 |
+|------|------|
+| [routing-rules.md](references/routing-rules.md) | 调度逻辑：何时推断、何时确认、何时用几类query |
+| [root-needs.md](references/root-needs.md) | 根需求分类与推断方法 |
+| [query-patterns.md](references/query-patterns.md) | 6类Query生成方法 |
+| [search-mapping.md](references/search-mapping.md) | 中英词汇速查、抽象痛点速查 |
+| [evaluation-criteria.md](references/evaluation-criteria.md) | 完整评估维度、排除规则 |
+| [output-templates.md](references/output-templates.md) | 所有输出模板 |
